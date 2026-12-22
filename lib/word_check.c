@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -405,7 +405,6 @@ int word_check(const char* pw,const char* dict_path) {
 
         if (FindPW(pwp, a) != notfound)
         {
-            DEBUG("pw %s is found", pw);
             ret = 1;
         }
     }

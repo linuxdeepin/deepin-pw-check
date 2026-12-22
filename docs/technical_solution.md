@@ -293,7 +293,6 @@ int pam_sm_chauthtok(pam_handle_t *pamh, int flags, int argc, const char **argv)
                 return PAM_AUTHTOK_ERR;
             }
 
-            DEBUG("new password is %s\n",new_token);
             ret = deepin_pw_check(user, new_token, paras.level | LEVEL_CREATE_USER, paras.dict_path);
 
             if (ret != PW_NO_ERR){
