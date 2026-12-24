@@ -1,3 +1,9 @@
+deepin-pw-check (6.1.1) unstable; urgency=medium
+
+  * fix: keep passwords out of debug logs
+
+ -- Fangxun Zhao <zhaofangxun@uniontech.com>  Thu, 24 Dec 2026 19:30:22 +0800
+
 deepin-pw-check (6.1.0) unstable; urgency=medium
 
   * test: add unit tests for deepin-pw-check
