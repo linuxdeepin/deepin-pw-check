@@ -246,14 +246,14 @@ void get_validate_policy(char *data) {
                 p = &p[space_cnt];
                 if (end != NULL) {
                     int sub = 0;
-                    if (find_quot && (p[end - p - 1] == '\"')) {
+                    if (find_quot && end > p && (p[end - p - 1] == '\"')) {
                         sub = 1;
                     }
                     strncpy(data, p, end - p - sub);
                     data[end - p - sub] = '\0';
                 } else {
                     int sub = 0;
-                    if (find_quot && (p[strlen(p) - 1] == '\"')) {
+                    if (find_quot && *p != '\0' && (p[strlen(p) - 1] == '\"')) {
                         sub = 1;
                     }
                     strncpy(data, p, strlen(p) - sub);
@@ -267,6 +267,10 @@ void get_validate_policy(char *data) {
 }
 
 int update_conf(OS_TYPE os_type) {
+    if (os_type < OS_PROFESSIONAL || os_type >= OS_UNKNOWN_TYPE) {
+        return -1;
+    }
+
     dictionary *dic;
 
     int err = access(PASSWD_CONF_FILE_PATH, F_OK);

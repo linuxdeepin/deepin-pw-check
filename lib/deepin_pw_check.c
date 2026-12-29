@@ -80,14 +80,14 @@ static void get_validate_policy(char *data, const char *conf_file) {
                 p = &p[space_cnt];
                 if (end != NULL) {
                     int sub = 0;
-                    if (find_quot && (p[end - p - 1] == '\"')) {
+                    if (find_quot && end > p && (p[end - p - 1] == '\"')) {
                         sub = 1;
                     }
                     strncpy(data, p, end - p - sub);
                     data[end - p - sub] = '\0';
                 } else {
                     int sub = 0;
-                    if (find_quot && (p[strlen(p) - 1] == '\"')) {
+                    if (find_quot && *p != '\0' && (p[strlen(p) - 1] == '\"')) {
                         sub = 1;
                     }
                     strncpy(data, p, strlen(p) - sub);
@@ -218,15 +218,15 @@ bool is_include_palindrome(const char *pw, int palindrome_min_num) {
     char *pw_tmp = (char *)malloc(pw_length + 1);
     bool is_palindrome_flag = false;
     for (;;) {
-        memcpy(pw_tmp, pw + a_p, pw_length - b_p);
-        pw_tmp[pw_length - b_p] = '\0';
+        memcpy(pw_tmp, pw + a_p, pw_length - a_p - b_p);
+        pw_tmp[pw_length - a_p - b_p] = '\0';
         if (is_palindrome(pw_tmp, palindrome_min_num)) {
             is_palindrome_flag = true;
             DEBUG("password contains a palindrome");
             break;
         } else {
             b_p += 1;
-            if (pw_length - b_p < palindrome_min_num * 2) {
+            if (pw_length - a_p - b_p < palindrome_min_num * 2) {
                 a_p += 1;
                 b_p = 0;
             }
@@ -282,12 +282,16 @@ PW_ERROR_TYPE is_type_valid(const char *pw, char *character_type, int character_
         return PW_ERR_CHARACTER_INVALID;
     }
 
-    char *character_type_tmp = (char *)malloc(strlen(character_type) + 1);
+    int character_type_length = strnlen(character_type, BUFF_SIZE);
+    if (character_type_length >= BUFF_SIZE) {
+        return PW_ERR_PARA;
+    }
+    char *character_type_tmp = (char *)malloc(character_type_length + 1);
     strcpy(character_type_tmp, character_type);
 
     p = strtok(character_type_tmp, ";");
     int length = strlen(pw);
-    char all_character[512];
+    char all_character[BUFF_SIZE];
     memset(all_character, 0, sizeof(all_character));
     int offset = 0;
 
@@ -299,7 +303,6 @@ PW_ERROR_TYPE is_type_valid(const char *pw, char *character_type, int character_
         if ((*p >= 33 && *p <= 47) || (*p >= 58 && *p <= 64) || (*p >= 91 && *p <= 96) ||
             (*p >= 123 && *p <= 126)) {
 
-            int character_type_length = strlen(character_type);
             next_data_addr = p + strlen(p) + 1;
 
             if (next_data_addr - character_type_tmp < character_type_length) {
@@ -321,7 +324,7 @@ PW_ERROR_TYPE is_type_valid(const char *pw, char *character_type, int character_
             }
         }
         offset = strlen(all_character);
-        sprintf(all_character + offset, "%s", p);
+        snprintf(all_character + offset, sizeof(all_character) - offset, "%s", p);
         DEBUG("p is %s, all_character is %s", p, all_character);
         int ok = 0;
         for (int i = 0; i < length; i++) {
@@ -549,7 +552,7 @@ static PW_ERROR_TYPE deepin_pw_check_by_conf(const char *user, const char *pw, i
         }
 
         if (!options->enabled) {
-            return ret;
+            break;
         }
         DEBUG("check is_length_valid");
         if (PW_NO_ERR != (ret = is_length_valid(pw, options->min_len, options->max_len))) {
